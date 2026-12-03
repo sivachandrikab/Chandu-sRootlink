@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RootLink — Multi-Community Connection Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              indigo: '#1E1B4B',
+              slate: '#0F172A',
+              coral: '#F43F5E',
+              amber: '#F59E0B',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #fff1f2 100%);
+    }
+
+    /* Hide scrollbars inside mobile viewport while keeping smooth scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle phone chassis realism */
+    .phone-chassis {
+      box-shadow:
+        0 0 0 11px #1e293b,
+        0 0 0 13px #475569,
+        0 28px 65px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-view {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col lg:flex-row items-center justify-center p-4 lg:p-8 gap-8">
+
+  <!-- LEFT SIDEBAR: Prototype Flow Guide & Controls (Desktop / Tablet) -->
+  <aside class="w-full max-w-md lg:w-96 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-6 shadow-xl flex flex-col justify-between">
+    <div>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-950 text-white flex items-center justify-center shadow-md">
+          <i data-lucide="globe-2" class="w-5 h-5 text-amber-400"></i>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-500">Interactive MVP Prototype</span>
+          <h1 class="text-xl font-extrabold text-slate-900 leading-tight">RootLink App</h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        Test the end-to-end user experience of your multi-community connection platform right inside the phone screen.
+      </p>
+
+      <!-- Quick Simulation Controls -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 mb-5">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Quick Flow Controls</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openOnboarding()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+            Test Onboarding
+          </button>
+          <button onclick="resetPrototype()" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Reset State
+          </button>
+        </div>
+      </div>
+
+      <!-- Suggested Test Walkthrough -->
+      <div class="space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Try These User Flows</div>
+
+        <button onclick="jumpToFlow('explore')" class="w-full text-left p-3 rounded-2xl border border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/40 transition flex items-start gap-3 cursor-pointer group">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-900 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-indigo-950 group-hover:text-white transition">1</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Join a New Community</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Go to <b>Explore</b>, filter categories, and join a group—watch it appear in your Home switcher.</div>
+          </div>
+        </button>
+
+        <button onclick="jumpToFlow('directory')" class="w-full text-left p-3 rounded-2xl border border-slate-200/80 hover:border-rose-300 hover:bg-rose-50/40 transition flex items-start gap-3 cursor-pointer group">
+          <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-rose-500 group-hover:text-white transition">2</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Find Distant Members & Connect</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Open any community → <b>Members</b> tab → filter by <i>Far Away / Worldwide</i> and send an icebreaker.</div>
+          </div>
+        </button>
+
+        <button onclick="jumpToFlow('messages')" class="w-full text-left p-3 rounded-2xl border border-slate-200/80 hover:border-amber-300 hover:bg-amber-50/40 transition flex items-start gap-3 cursor-pointer group">
+          <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-amber-500 group-hover:text-white transition">3</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">Accept Request & 1-on-1 Chat</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Open <b>Messages</b>, accept an incoming connection request, and chat with live simulated replies.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Schema: 7 Relational Tables</span>
+      <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Interactive State Active
+      </span>
+    </div>
+  </aside>
+
+  <!-- CENTER: Realistic Mobile Phone Frame -->
+  <main class="relative flex items-center justify-center">
+    <div id="phone-frame" class="phone-chassis relative w-[385px] max-w-[94vw] h-[790px] max-h-[90vh] bg-[#F8FAFC] rounded-[46px] overflow-hidden flex flex-col select-none">
+
+      <!-- iOS-style Status Bar & Dynamic Notch -->
+      <div class="bg-white px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold text-slate-800 shrink-0 z-30">
+        <span>9:41</span>
+        <div class="w-24 h-5 bg-slate-900 rounded-full flex items-center justify-end px-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-950 border border-slate-700"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+          <i data-lucide="battery-full" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <!-- Toast Notification Banner (Inside Phone) -->
+      <div id="phone-toast" class="pointer-events-none absolute top-12 left-4 right-4 z-50 transition-all duration-300 opacity-0 -translate-y-3">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs font-medium border border-white/10">
+          <span id="toast-icon" class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          </span>
+          <span id="toast-text" class="leading-snug">Action completed</span>
+        </div>
+      </div>
+
+      <!-- MAIN SCROLLABLE SCREEN CONTENT -->
+      <div id="app-screen" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- BOTTOM NAVIGATION BAR (4 Tabs) -->
+      <nav id="bottom-nav" class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 pt-2 pb-5 grid grid-cols-4 shrink-0 z-20">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-indigo-950 cursor-pointer">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button onclick="switchTab('explore')" data-tab="explore" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Explore</span>
+        </button>
+        <button onclick="switchTab('messages')" data-tab="messages" class="nav-btn relative flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">
+          <div class="relative">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            <span id="nav-msg-badge" class="absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">2</span>
+          </div>
+          <span class="text-[10px] font-semibold">Messages</span>
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold">Profile</span>
+        </button>
+      </nav>
+
+      <!-- MODAL OVERLAY CONTAINER (Inside Phone Screen) -->
+      <div id="phone-modal" class="hidden absolute inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-end justify-center p-3">
+        <div id="phone-modal-content" class="w-full bg-white rounded-3xl p-5 shadow-2xl border border-slate-100 animate-view max-h-[88%] overflow-y-auto no-scrollbar">
+          <!-- Modal injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Home Indicator Bar -->
+      <div class="bg-white pb-2 flex justify-center shrink-0">
+        <div class="w-32 h-1 bg-slate-300 rounded-full"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // INITIAL MOCK DATABASE (Mirrors the 7-Table Relational Schema)
+    // =========================================================================
+    const INITIAL_STATE = {
+      currentUser: {
+        id: 'u_me',
+        fullName: 'Aarav Reddy',
+        username: '@aarav_r',
+        avatarBg: 'bg-indigo-950',
+        initials: 'AR',
+        currentCity: 'Hyderabad, India',
+        originCity: 'Warangal, Telangana',
+        bio: 'Product designer & weekend street photographer. Always down to connect with fellow builders and hometown folks across timezones!',
+        hideExactDistance: true,
+        interests: ['UI/UX Design', 'Street Photography', 'Indie Games', 'Filter Coffee'],
+        joinedCommunityIds: ['c_telugu', 'c_indiedev', 'c_photo']
+      },
+
+      activeTab: 'home', // 'home' | 'explore' | 'messages' | 'profile'
+      selectedHomeCommunityId: 'all', // 'all' or specific communityId
+      openedCommunityId: null, // When viewing dedicated 3-tab community workspace
+      communitySubTab: 'discussions', // 'discussions' | 'members' | 'meetups'
+      memberFilter: 'all', // 'all' | 'near' | 'far'
+      memberSearchQuery: '',
+      exploreCategory: 'All',
+      exploreSearchQuery: '',
+      activeChatConnectionId: null, // When inside 1-on-1 chat screen
+      isOnboardingOpen: false,
+      onboardingStep: 1,
+
+      communities: [
+        {
+          id: 'c_telugu',
+          name: 'Telugu Diaspora Global',
+          shortName: 'Telugu Global',
+          emoji: '🌍',
+          accent: 'from-amber-500 to-rose-500',
+          badgeBg: 'bg-amber-100 text-amber-800',
+          category: 'Diaspora & Roots',
+          privacy: 'Public',
+          membersCount: 14280,
+          activeCities: ['Hyderabad', 'San Jose', 'London', 'Toronto', 'Berlin'],
+          description: 'Connecting Telugu speakers living near and far—share cultural meetups, relocation tips, and city chapters worldwide.'
+        },
+        {
+          id: 'c_indiedev',
+          name: 'Indie Game Devs',
+          shortName: 'Indie Devs',
+          emoji: '🎮',
+          accent: 'from-indigo-700 to-violet-600',
+          badgeBg: 'bg-indigo-100 text-indigo-800',
+          category: 'Tech & Careers',
+          privacy: 'Public',
+          membersCount: 8940,
+          activeCities: ['Bengaluru', 'Tokyo', 'Seattle', 'Stockholm', 'Hyderabad'],
+          description: 'Solo devs, pixel artists, and sound designers building playable worlds across timezones.'
+        },
+        {
+          id: 'c_photo',
+          name: 'Photography Explorers',
+          shortName: 'Photo Club',
+          emoji: '📷',
+          accent: 'from-emerald-600 to-teal-500',
+          badgeBg: 'bg-emerald-100 text-emerald-800',
+          category: 'Hobbies',
+          privacy: 'Public',
+          membersCount: 6410,
+          activeCities: ['Mumbai', 'Kyoto', 'New York', 'Paris', 'Hyderabad'],
+          description: 'Golden hour walks, lens swaps, and virtual photo critiques with shooters around the globe.'
+        },
+        {
+          id: 'c_alumni',
+          name: 'BITS & IIT Global Alumni',
+          shortName: 'Tech Alumni',
+          emoji: '🎓',
+          accent: 'from-slate-800 to-indigo-900',
+          badgeBg: 'bg-slate-200 text-slate-800',
+          category: 'Alumni',
+          privacy: 'Private',
+          membersCount: 11520,
+          activeCities: ['San Francisco', 'Singapore', 'London', 'Bengaluru'],
+          description: 'Verified alumni network helping grads relocate, find mentors, and host local city dinners.'
+        },
+        {
+          id: 'c_runners',
+          name: '5AM Run Club Worldwide',
+          shortName: '5AM Runners',
+          emoji: '🏃',
+          accent: 'from-rose-500 to-orange-500',
+          badgeBg: 'bg-rose-100 text-rose-800',
+          category: 'Hobbies',
+          privacy: 'Public',
+          membersCount: 4390,
+          activeCities: ['Hyderabad', 'Sydney', 'Dubai', 'Austin'],
+          description: 'Accountability partners for morning runners—log miles together even when you are oceans apart.'
+        }
+      ],
+
+      members: [
+        {
+          id: 'm_1',
+          name: 'Divya Narayanan',
+          initials: 'DN',
+          avatarBg: 'bg-rose-500',
+          currentCity: 'Berlin, Germany',
+          originCity: 'Hyderabad, India',
+          distanceType: 'far',
+          distanceLabel: '6,840 km away',
+          communities: ['c_telugu', 'c_photo'],
+          interests: ['Film Photography', 'German Visa Tips', 'Filter Coffee'],
+          bio: 'Moved to Berlin 8 months ago! Missing good biryani and looking for fellow Telugu creatives in Europe.',
+          connectionStatus: 'none' // 'none' | 'pending' | 'accepted'
+        },
+        {
+          id: 'm_2',
+          name: 'Rohan Kulkarni',
+          initials: 'RK',
+          avatarBg: 'bg-indigo-700',
+          currentCity: 'Hyderabad, India',
+          originCity: 'Pune, India',
+          distanceType: 'near',
+          distanceLabel: 'In your city (4 km)',
+          communities: ['c_indiedev', 'c_photo'],
+          interests: ['Godot Engine', 'Pixel Art', 'Weekend Game Jams'],
+          bio: 'Building a cozy roguelike in Jubilee Hills. Always up for coffee and playtesting sessions.',
+          connectionStatus: 'none'
+        },
+        {
+          id: 'm_3',
+          name: 'Sneha Varma',
+          initials: 'SV',
+          avatarBg: 'bg-amber-600',
+          currentCity: 'Toronto, Canada',
+          originCity: 'Vijayawada, India',
+          distanceType: 'far',
+          distanceLabel: '12,490 km away',
+          communities: ['c_telugu', 'c_alumni'],
+          interests: ['Product Management', 'Board Games', 'Snow Hikes'],
+          bio: 'Hosting monthly Telugu diaspora potlucks in downtown Toronto. Say hi if you are in North America!',
+          connectionStatus: 'none'
+        },
+        {
+          id: 'm_4',
+          name: 'Kenji Takahashi',
+          initials: 'KT',
+          avatarBg: 'bg-emerald-600',
+          currentCity: 'Kyoto, Japan',
+          originCity: 'Osaka, Japan',
+          distanceType: 'far',
+          distanceLabel: '5,910 km away',
+          communities: ['c_photo', 'c_indiedev'],
+          interests: ['35mm Street', 'Shader Art', 'Matcha'],
+          bio: 'Technical artist by day, night-street photographer in Kyoto. Happy to trade photo spots!',
+          connectionStatus: 'pending'
+        },
+        {
+          id: 'm_5',
+          name: 'Meera Menon',
+          initials: 'MM',
+          avatarBg: 'bg-purple-700',
+          currentCity: 'Hyderabad, India',
+          originCity: 'Kochi, India',
+          distanceType: 'near',
+          distanceLabel: 'In your city (9 km)',
+          communities: ['c_photo', 'c_runners'],
+          interests: ['Portrait Lighting', '10K Runs', 'Travel'],
+          bio: 'Organizing sunrise photowalks around Charminar & Durgam Cheruvu every Sunday.',
+          connectionStatus: 'none'
+        }
+      ],
+
+      posts: [
+        {
+          id: 'p_1',
+          communityId: 'c_telugu',
+          authorName: 'Divya Narayanan',
+          authorInitials: 'DN',
+          authorBg: 'bg-rose-500',
+          authorLocation: 'Berlin, Germany • 6,840 km away',
+          postType: 'meetup_idea',
+          badgeText: 'Virtual & Berlin Meetup',
+          title: 'Anyone in Berlin or Munich want to catch up this weekend?',
+          body: 'Just settled into Prenzlauer Berg! Would love to meet fellow community members in Germany for coffee, or hop on a virtual chai call with folks back home in Hyderabad.',
+          likes: 34,
+          likedByMe: false,
+          timeAgo: '18m ago',
+          comments: [
+            { author: 'Karthik M. (Munich)', text: 'Taking the ICE train to Berlin next Friday—count me in!' }
+          ]
+        },
+        {
+          id: 'p_2',
+          communityId: 'c_indiedev',
+          authorName: 'Rohan Kulkarni',
+          authorInitials: 'RK',
+          authorBg: 'bg-indigo-700',
+          authorLocation: 'Hyderabad, India • Near You',
+          postType: 'discussion',
+          badgeText: 'Playtest & Collab',
+          title: 'Looking for a 2D pixel animator for a 48-hour global jam',
+          body: 'I am handling gameplay programming in Godot and sound design. Doesn’t matter which timezone you are in—we can async collab over Discord!',
+          likes: 21,
+          likedByMe: true,
+          timeAgo: '1h ago',
+          comments: [
+            { author: 'Kenji T. (Kyoto)', text: 'DMing you my sprite portfolio! Asia/IST timezone overlap works great.' }
+          ]
+        },
+        {
+          id: 'p_3',
+          communityId: 'c_photo',
+          authorName: 'Meera Menon',
+          authorInitials: 'MM',
+          authorBg: 'bg-purple-700',
+          authorLocation: 'Hyderabad, India • Near You',
+          postType: 'new_member',
+          badgeText: 'New Member Nearby',
+          title: 'New in Hyderabad! Excited to join sunrise photowalks 📷',
+          body: 'Just relocated from Kochi and brought my Fujifilm X100V. Who is heading out to Old City this Sunday morning?',
+          likes: 47,
+          likedByMe: false,
+          timeAgo: '3h ago',
+          comments: []
+        }
+      ],
+
+      meetups: [
+        {
+          id: 'mt_1',
+          communityId: 'c_telugu',
+          type: 'Virtual Hangout',
+          title: 'Global Diaspora Sunday Chai & Stories',
+          date: 'Sun, Nov 22 • 7:30 PM IST / 9:00 AM EST',
+          location: 'Live Audio + Video Lounge',
+          attendees: 42,
+          rsvped: true
+        },
+        {
+          id: 'mt_2',
+          communityId: 'c_telugu',
+          type: 'Local City Meetup',
+          title: 'Hyderabad Community Board Game & Coffee Night',
+          date: 'Sat, Nov 28 • 5:00 PM IST',
+          location: 'Jubilee Hills, Hyderabad',
+          attendees: 19,
+          rsvped: false
+        },
+        {
+          id: 'mt_3',
+          communityId: 'c_indiedev',
+          type: 'Virtual Hangout',
+          title: 'Cross-Timezone Devlog Show & Tell',
+          date: 'Wed, Nov 25 • 8:00 PM IST',
+          location: 'RootLink Stage Room',
+          attendees: 64,
+          rsvped: false
+        },
+        {
+          id: 'mt_4',
+          communityId: 'c_photo',
+          type: 'Local City Meetup',
+          title: 'Charminar Golden Hour Street Walk',
+          date: 'Sun, Nov 22 • 6:15 AM IST',
+          location: 'Charminar East Gate, Hyderabad',
+          attendees: 14,
+          rsvped: true
+        }
+      ],
+
+      connections: [
+        {
+          id: 'conn_req_1',
+          memberId: 'm_ext_1',
+          name: 'Vikramaditya Rao',
+          initials: 'VR',
+          avatarBg: 'bg-teal-600',
+          currentCity: 'London, UK',
+          originCity: 'Secunderabad, India',
+          distanceLabel: '7,720 km away',
+          sharedCommunity: 'Telugu Diaspora Global',
+          introMessage: 'Hey Aarav! Saw we are both from Telangana and into product design. Would love to connect!',
+          status: 'pending',
+          messages: [
+            { sender: 'them', text: 'Hey Aarav! Saw we are both from Telangana and into product design. Would love to connect!', time: '10:15 AM' }
+          ]
+        },
+        {
+          id: 'conn_req_2',
+          memberId: 'm_ext_2',
+          name: 'Elena Rostova',
+          initials: 'ER',
+          avatarBg: 'bg-amber-600',
+          currentCity: 'Stockholm, Sweden',
+          originCity: 'Tallinn, Estonia',
+          distanceLabel: '6,580 km away',
+          sharedCommunity: 'Indie Game Devs',
+          introMessage: 'Loved your UI breakdown in the Indie Devs feed! Are you free to chat about menu UX?',
+          status: 'pending',
+          messages: [
+            { sender: 'them', text: 'Loved your UI breakdown in the Indie Devs feed! Are you free to chat about menu UX?', time: 'Yesterday' }
+          ]
+        },
+        {
+          id: 'conn_active_1',
+          memberId: 'm_ext_3',
+          name: 'Pranav Joshi',
+          initials: 'PJ',
+          avatarBg: 'bg-indigo-900',
+          currentCity: 'San Jose, USA',
+          originCity: 'Hyderabad, India',
+          distanceLabel: '13,340 km away',
+          sharedCommunity: 'Telugu Diaspora Global',
+          introMessage: 'Connected via Telugu Diaspora Global',
+          status: 'accepted',
+          messages: [
+            { sender: 'them', text: 'Hey man! How is the weather in Hyderabad right now? Freezing over here in California 😅', time: '9:12 AM' },
+            { sender: 'me', text: 'Haha pleasant 24°C here! Are you coming down for the winter holidays?', time: '9:14 AM' },
+            { sender: 'them', text: 'Booked my tickets for December 15th! Let’s definitely grab filter coffee.', time: '9:16 AM' }
+          ]
+        }
+      ]
+    };
+
+    // Deep clone helper so Reset State works cleanly
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE));
+
+    // =========================================================================
+    // UTILITY & TOAST FUNCTIONS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('phone-toast');
+      const textEl = document.getElementById('toast-text');
+      const iconEl = document.getElementById('toast-icon');
+
+      textEl.textContent = message;
+      if (type === 'info') {
+        iconEl.className = 'w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i>';
+      } else {
+        iconEl.className = 'w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+        iconEl.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+      }
+
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      lucide.createIcons();
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function getCommunity(id) {
+      return state.communities.find(c => c.id === id);
+    }
+
+    function updateMessageBadge() {
+      const pendingCount = state.connections.filter(c => c.status === 'pending').length;
+      const badge = document.getElementById('nav-msg-badge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & QUICK FLOW SHORTCUTS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.openedCommunityId = null;
+      state.activeChatConnectionId = null;
+      render();
+    }
+
+    function jumpToFlow(flowName) {
+      closeModal();
+      state.isOnboardingOpen = false;
+      if (flowName === 'explore') {
+        switchTab('explore');
+        showToast('Try joining a new community!', 'info');
+      } else if (flowName === 'directory') {
+        state.activeTab = 'home';
+        state.openedCommunityId = 'c_telugu';
+        state.communitySubTab = 'members';
+        state.memberFilter = 'far';
+        render();
+        showToast('Filtered by Far Away members', 'info');
+      } else if (flowName === 'messages') {
+        switchTab('messages');
+        showToast('Review incoming requests below', 'info');
+      }
+    }
+
+    function resetPrototype() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      closeModal();
+      render();
+      showToast('Prototype state reset to default');
+    }
+
+    // =========================================================================
+    // ONBOARDING FLOW
+    // =========================================================================
+    function openOnboarding() {
+      state.isOnboardingOpen = true;
+      state.onboardingStep = 1;
+      render();
+    }
+
+    function nextOnboardingStep(step) {
+      state.onboardingStep = step;
+      render();
+    }
+
+    function updateOnboardingField(field, value) {
+      state.currentUser[field] = value;
+    }
+
+    function toggleOnboardingCommunity(commId) {
+      const idx = state.currentUser.joinedCommunityIds.indexOf(commId);
+      if (idx > -1) {
+        if (state.currentUser.joinedCommunityIds.length > 1) {
+          state.currentUser.joinedCommunityIds.splice(idx, 1);
+        } else {
+          showToast('Keep at least 1 community selected', 'info');
+        }
+      } else {
+        state.currentUser.joinedCommunityIds.push(commId);
+      }
+      render();
+    }
+
+    function finishOnboarding() {
+      state.isOnboardingOpen = false;
+      state.activeTab = 'home';
+      state.openedCommunityId = null;
+      render();
+      showToast(`Welcome, ${state.currentUser.fullName.split(' ')[0]}! Communities synced.`);
+    }
+
+    function renderOnboardingScreen() {
+      const u = state.currentUser;
+      const step = state.onboardingStep;
+
+      if (step === 1) {
+        return `
+          <div class="flex-1 bg-white p-6 flex flex-col justify-between animate-view">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-950 bg-indigo-50 px-3 py-1 rounded-full">Step 1 of 2 • Your Roots</span>
+                <button onclick="finishOnboarding()" class="text-xs text-slate-400 hover:text-slate-600 font-medium cursor-pointer">Skip</button>
+              </div>
+
+              <div class="w-12 h-12 rounded-2xl bg-indigo-950 text-amber-400 flex items-center justify-center mb-4 shadow-md">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+
+              <h2 class="text-2xl font-extrabold text-slate-900 leading-tight">Where are you now, and where are your roots?</h2>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                RootLink helps you meet community members living near your current city—or reconnect with folks far away.
+              </p>
+
+              <div class="mt-6 space-y-4">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your Name</label>
+                  <input type="text" value="${u.fullName}" oninput="updateOnboardingField('fullName', this.value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-900" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Current City (Where you live now)</label>
+                  <div class="relative">
+                    <i data-lucide="navigation" class="w-4 h-4 text-rose-500 absolute left-3.5 top-3"></i>
+                    <input type="text" value="${u.currentCity}" oninput="updateOnboardingField('currentCity', this.value)"
+                      class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-900" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Hometown / Cultural Roots</label>
+                  <div class="relative">
+                    <i data-lucide="heart" class="w-4 h-4 text-amber-500 absolute left-3.5 top-3"></i>
+                    <input type="text" value="${u.originCity}" oninput="updateOnboardingField('originCity', this.value)"
+                      class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-900" />
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex items-center gap-2.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-indigo-900 shrink-0"></i>
+                  <span class="text-[11px] text-indigo-950 font-medium">Privacy first: Only your city name is shown—never your exact GPS location.</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="nextOnboardingStep(2)" class="w-full py-3.5 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer mt-6">
+              <span>Next: Pick Communities</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 bg-white p-6 flex flex-col justify-between animate-view">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <button onclick="nextOnboardingStep(1)" class="text-xs font-semibold text-slate-500 flex items-center gap-1 cursor-pointer">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back
+              </button>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3 py-1 rounded-full">Step 2 of 2 • Circles</span>
+            </div>
+
+            <h2 class="text-xl font-extrabold text-slate-900">Choose your communities</h2>
+            <p class="text-xs text-slate-500 mt-1">Select the groups you belong to. You can switch between them anytime.</p>
+
+            <div class="mt-4 space-y-2.5 max-h-[430px] overflow-y-auto no-scrollbar pr-0.5">
+              ${state.communities.map(c => {
+                const selected = u.joinedCommunityIds.includes(c.id);
+                return `
+                  <div onclick="toggleOnboardingCommunity('${c.id}')"
+                    class="p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between ${selected ? 'border-indigo-950 bg-indigo-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${c.accent} text-white flex items-center justify-center text-lg shadow-xs">
+                        ${c.emoji}
+                      </div>
+                      <div>
+                        <div class="text-xs font-bold text-slate-900">${c.name}</div>
+                        <div class="text-[11px] text-slate-500">${c.category} • ${(c.membersCount / 1000).toFixed(1)}k members</div>
+                      </div>
+                    </div>
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center ${selected ? 'bg-indigo-950 text-white' : 'border border-slate-300 text-transparent'}">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button onclick="finishOnboarding()" class="w-full py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer mt-4">
+            <span>Enter RootLink (${u.joinedCommunityIds.length} Joined)</span>
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: HOME FEED & TOP MULTI-COMMUNITY SWITCHER
+    // =========================================================================
+    function selectHomeCommunity(commId) {
+      if (commId === 'all') {
+        state.selectedHomeCommunityId = 'all';
+        state.openedCommunityId = null;
+      } else {
+        state.openedCommunityId = commId;
+        state.communitySubTab = 'discussions';
+      }
+      render();
+    }
+
+    function toggleLikePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.likedByMe = !post.likedByMe;
+      post.likes += post.likedByMe ? 1 : -1;
+      render();
+    }
+
+    function openCreatePostModal(defaultCommId = null) {
+      const joinedComms = state.communities.filter(c => state.currentUser.joinedCommunityIds.includes(c.id));
+      const selectedComm = defaultCommId || (joinedComms[0] ? joinedComms[0].id : 'c_telugu');
+
+      const modalHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Share with Community</h3>
+          <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Select Community</label>
+            <select id="new-post-comm" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none">
+              ${joinedComms.map(c => `<option value="${c.id}" ${c.id === selectedComm ? 'selected' : ''}>${c.emoji} ${c.name}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Post Type</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="postType" value="discussion" checked class="peer hidden" />
+                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-indigo-950 peer-checked:bg-indigo-50 text-center text-xs font-semibold">💬 Discussion</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="postType" value="meetup_idea" class="peer hidden" />
+                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center text-xs font-semibold">📍 Meetup Idea</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Headline</label>
+            <input id="new-post-title" type="text" placeholder="e.g., Anyone in London free for coffee this Friday?"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-indigo-900" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Details</label>
+            <textarea id="new-post-body" rows="3" placeholder="Write a message to members near or far..."
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-indigo-900"></textarea>
+          </div>
+
+          <button onclick="submitNewPost()" class="w-full py-3 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs shadow-md cursor-pointer">
+            Publish to Community
+          </button>
+        </div>
+      `;
+      openModal(modalHTML);
+    }
+
+    function submitNewPost() {
+      const commId = document.getElementById('new-post-comm').value;
+      const title = document.getElementById('new-post-title').value.trim();
+      const body = document.getElementById('new-post-body').value.trim();
+      const postType = document.querySelector('input[name="postType"]:checked').value;
+
+      if (!title) {
+        showToast('Please enter a short headline', 'info');
+        return;
+      }
+
+      state.posts.unshift({
+        id: 'p_' + Date.now(),
+        communityId: commId,
+        authorName: state.currentUser.fullName,
+        authorInitials: state.currentUser.initials,
+        authorBg: state.currentUser.avatarBg,
+        authorLocation: `${state.currentUser.currentCity} • You`,
+        postType: postType,
+        badgeText: postType === 'meetup_idea' ? 'Meetup Idea' : 'Discussion',
+        title: title,
+        body: body || 'Looking forward to hearing from everyone in the community!',
+        likes: 1,
+        likedByMe: true,
+        timeAgo: 'Just now',
+        comments: []
+      });
+
+      closeModal();
+      render();
+      showToast('Posted to your community feed!');
+    }
+
+    function addQuickComment(postId) {
+      const input = document.getElementById(`comment-input-${postId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = state.posts.find(p => p.id === postId);
+      if (post) {
+        post.comments.push({
+          author: `${state.currentUser.fullName.split(' ')[0]} (${state.currentUser.currentCity.split(',')[0]})`,
+          text
+        });
+        render();
+        showToast('Reply added');
+      }
+    }
+
+    function renderHomeScreen() {
+      const joinedComms = state.communities.filter(c => state.currentUser.joinedCommunityIds.includes(c.id));
+      const feedPosts = state.posts.filter(p => state.currentUser.joinedCommunityIds.includes(p.communityId));
+
+      return `
+        <div class="flex-1 flex flex-col animate-view">
+          <!-- Top App Header -->
+          <div class="bg-white px-5 pt-2 pb-3 border-b border-slate-100 sticky top-0 z-20">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-lg font-extrabold tracking-tight text-indigo-950">RootLink</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-rose-500"></i>
+                  ${state.currentUser.currentCity}
+                </p>
+              </div>
+              <button onclick="openCreatePostModal()" class="px-3 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-400"></i>
+                Post
+              </button>
+            </div>
+
+            <!-- Horizontal Multi-Community Switcher -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="selectHomeCommunity('all')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition cursor-pointer ${state.selectedHomeCommunityId === 'all' ? 'bg-indigo-950 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                All Feeds (${joinedComms.length})
+              </button>
+
+              ${joinedComms.map(c => `
+                <button onclick="selectHomeCommunity('${c.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 flex items-center gap-1.5 transition cursor-pointer shadow-2xs">
+                  <span>${c.emoji}</span>
+                  <span>${c.shortName}</span>
+                  <i data-lucide="chevron-right" class="w-3 h-3 text-slate-400"></i>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Feed Body -->
+          <div class="p-4 space-y-4">
+            <!-- Quick Discovery Banner: Connect Across Distances -->
+            <div class="rounded-2xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 p-4 text-white shadow-md relative overflow-hidden">
+              <div class="relative z-10 flex items-center justify-between gap-3">
+                <div>
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 mb-1">Global + Local</span>
+                  <h3 class="text-sm font-bold leading-snug">3 members from your communities are active in Berlin & Toronto</h3>
+                  <button onclick="jumpToFlow('directory')" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200 cursor-pointer">
+                    <span>Browse Member Directory</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex -space-x-2 shrink-0">
+                  <div class="w-9 h-9 rounded-full bg-rose-500 border-2 border-indigo-950 flex items-center justify-center text-xs font-bold">DN</div>
+                  <div class="w-9 h-9 rounded-full bg-amber-500 border-2 border-indigo-950 flex items-center justify-center text-xs font-bold">SV</div>
+                  <div class="w-9 h-9 rounded-full bg-emerald-500 border-2 border-indigo-950 flex items-center justify-center text-xs font-bold">KT</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Posts List -->
+            ${feedPosts.map(post => renderPostCard(post, true)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPostCard(post, showCommunityPill = false) {
+      const comm = getCommunity(post.communityId);
+      const badgeStyle = post.postType === 'meetup_idea'
+        ? 'bg-rose-50 text-rose-600 border-rose-200'
+        : post.postType === 'new_member'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+
+      return `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+          ${showCommunityPill && comm ? `
+            <div class="flex items-center justify-between">
+              <button onclick="selectHomeCommunity('${comm.id}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-950 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                <span>${comm.emoji}</span>
+                <span>${comm.name}</span>
+              </button>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeStyle}">${post.badgeText}</span>
+            </div>
+          ` : `
+            <div class="flex justify-end">
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeStyle}">${post.badgeText}</span>
+            </div>
+          `}
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full ${post.authorBg} text-white font-bold text-xs flex items-center justify-center shrink-0">
+              ${post.authorInitials}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900 truncate">${post.authorName}</div>
+              <div class="text-[11px] text-slate-500 truncate">${post.authorLocation} • ${post.timeAgo}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold text-slate-900 leading-snug">${post.title}</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${post.body}</p>
+          </div>
+
+          <!-- Reactions & Reply Bar -->
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="toggleLikePost('${post.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold ${post.likedByMe ? 'text-rose-500' : 'text-slate-500 hover:text-slate-800'} cursor-pointer">
+              <i data-lucide="heart" class="w-4 h-4 ${post.likedByMe ? 'fill-rose-500' : ''}"></i>
+              <span>${post.likes}</span>
+            </button>
+            <span class="text-[11px] text-slate-400 font-medium">${post.comments.length} replies</span>
+          </div>
+
+          <!-- Comments Preview & Quick Input -->
+          ${post.comments.length > 0 ? `
+            <div class="bg-slate-50 rounded-xl p-2.5 space-y-1.5">
+              ${post.comments.map(c => `
+                <div class="text-[11px] leading-snug">
+                  <span class="font-bold text-slate-800">${c.author}:</span>
+                  <span class="text-slate-600">${c.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex items-center gap-1.5">
+            <input id="comment-input-${post.id}" type="text" placeholder="Write a reply..."
+              onkeydown="if(event.key==='Enter') addQuickComment('${post.id}')"
+              class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-[11px] focus:outline-none focus:border-indigo-900" />
+            <button onclick="addQuickComment('${post.id}')" class="p-1.5 rounded-xl bg-indigo-950 text-white hover:bg-indigo-900 cursor-pointer">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // INSIDE A SPECIFIC COMMUNITY VIEW (3 Sub-Tabs: Discussions, Members, Meetups)
+    // =========================================================================
+    function setCommunitySubTab(subTab) {
+      state.communitySubTab = subTab;
+      render();
+    }
+
+    function setMemberFilter(filter) {
+      state.memberFilter = filter;
+      render();
+    }
+
+    function updateMemberSearch(val) {
+      state.memberSearchQuery = val;
+      render();
+    }
+
+    function openConnectModal(memberId) {
+      const member = state.members.find(m => m.id === memberId);
+      const comm = getCommunity(state.openedCommunityId) || getCommunity(member.communities[0]);
+      if (!member) return;
+
+      const defaultNote = `Hi ${member.name.split(' ')[0]}! Saw we're both in ${comm.name}. Would love to connect across ${member.currentCity.split(',')[0]} & ${state.currentUser.currentCity.split(',')[0]}!`;
+
+      const modalHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-500">Connection Request</span>
+          <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 mb-4">
+          <div class="w-11 h-11 rounded-full ${member.avatarBg} text-white font-bold text-sm flex items-center justify-center shrink-0">
+            ${member.initials}
+          </div>
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">${member.name}</div>
+            <div class="text-[11px] text-slate-500">${member.currentCity} • ${member.distanceLabel}</div>
+          </div>
+        </div>
+
+        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Add an Icebreaker Note</label>
+        <textarea id="icebreaker-text" rows="3" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-indigo-950">${defaultNote}</textarea>
+
+        <p class="text-[11px] text-slate-400 mt-2 mb-4 flex items-center gap-1.5">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+          Direct chat unlocks once ${member.name.split(' ')[0]} accepts.
+        </p>
+
+        <button onclick="sendConnectionRequest('${member.id}', '${comm.name}')" class="w-full py-3 rounded-2xl bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs shadow-md cursor-pointer flex items-center justify-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4 text-amber-400"></i>
+          <span>Send Connection Request</span>
+        </button>
+      `;
+      openModal(modalHTML);
+    }
+
+    function sendConnectionRequest(memberId, sharedCommName) {
+      const member = state.members.find(m => m.id === memberId);
+      const text = document.getElementById('icebreaker-text').value.trim();
+      if (!member) return;
+
+      member.connectionStatus = 'pending';
+
+      // Also record in outgoing/connections state for realism
+      state.connections.push({
+        id: 'conn_out_' + Date.now(),
+        memberId: member.id,
+        name: member.name,
+        initials: member.initials,
+        avatarBg: member.avatarBg,
+        currentCity: member.currentCity,
+        originCity: member.originCity,
+        distanceLabel: member.distanceLabel,
+        sharedCommunity: sharedCommName,
+        introMessage: text,
+        status: 'outgoing_pending',
+        messages: [
+          { sender: 'me', text: text, time: 'Just now' }
+        ]
+      });
+
+      closeModal();
+      render();
+      showToast(`Request sent to ${member.name.split(' ')[0]}!`);
+    }
+
+    function toggleMeetupRsvp(meetupId) {
+      const mt = state.meetups.find(m => m.id === meetupId);
+      if (!mt) return;
+      mt.rsvped = !mt.rsvped;
+      mt.attendees += mt.rsvped ? 1 : -1;
+      render();
+      showToast(mt.rsvped ? 'RSVP confirmed! Added to your calendar.' : 'RSVP cancelled', mt.rsvped ? 'success' : 'info');
+    }
+
+    function renderCommunityDetailScreen() {
+      const comm = getCommunity(state.openedCommunityId);
+      if (!comm) return '';
+
+      const commPosts = state.posts.filter(p => p.communityId === comm.id);
+      const commMeetups = state.meetups.filter(m => m.communityId === comm.id);
+
+      // Filter members belonging to this community
+      let commMembers = state.members.filter(m => m.communities.includes(comm.id));
+      if (state.memberFilter === 'near') {
+        commMembers = commMembers.filter(m => m.distanceType === 'near');
+      } else if (state.memberFilter === 'far') {
+        commMembers = commMembers.filter(m => m.distanceType === 'far');
+      }
+      if (state.memberSearchQuery.trim()) {
+        const q = state.memberSearchQuery.toLowerCase();
+        commMembers = commMembers.filter(m =>
+          m.name.toLowerCase().includes(q) ||
+          m.currentCity.toLowerCase().includes(q) ||
+          m.originCity.toLowerCase().includes(q)
+        );
+      }
+
+      return `
+        <div class="flex-1 flex flex-col animate-view">
+          <!-- Community Hero Header -->
+          <div class="bg-gradient-to-br ${comm.accent} text-white px-4 pt-3 pb-4 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <button onclick="switchTab('home')" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center cursor-pointer">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">
+                ${comm.membersCount.toLocaleString()} Members
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl shadow-inner">
+                ${comm.emoji}
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold leading-tight">${comm.name}</h2>
+                <p class="text-[11px] text-white/85 mt-0.5">Active in ${comm.activeCities.slice(0, 3).join(', ')} +${comm.activeCities.length - 3}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Sub-Tabs Navigation -->
+          <div class="bg-white border-b border-slate-200 px-3 grid grid-cols-3 sticky top-0 z-20">
+            <button onclick="setCommunitySubTab('discussions')"
+              class="py-3 text-xs font-bold border-b-2 transition cursor-pointer ${state.communitySubTab === 'discussions' ? 'border-indigo-950 text-indigo-950' : 'border-transparent text-slate-400'}">
+              Discussions
+            </button>
+            <button onclick="setCommunitySubTab('members')"
+              class="py-3 text-xs font-bold border-b-2 transition cursor-pointer ${state.communitySubTab === 'members' ? 'border-indigo-950 text-indigo-950' : 'border-transparent text-slate-400'}">
+              Members
+            </button>
+            <button onclick="setCommunitySubTab('meetups')"
+              class="py-3 text-xs font-bold border-b-2 transition cursor-pointer ${state.communitySubTab === 'meetups' ? 'border-indigo-950 text-indigo-950' : 'border-transparent text-slate-400'}">
+              Meetups
+            </button>
+          </div>
+
+          <!-- Sub-Tab Body -->
+          <div class="p-4 space-y-3 flex-1">
+            ${state.communitySubTab === 'discussions' ? `
+              <button onclick="openCreatePostModal('${comm.id}')" class="w-full p-3 rounded-2xl bg-white border border-dashed border-indigo-300 text-left flex items-center justify-between hover:bg-indigo-50/40 transition cursor-pointer">
+                <span class="text-xs text-slate-500 font-medium">Start a discussion or pitch a meetup...</span>
+                <span class="px-2.5 py-1 rounded-xl bg-indigo-950 text-white text-[11px] font-bold">+ Post</span>
+              </button>
+
+              ${commPosts.length > 0
+                ? commPosts.map(p => renderPostCard(p, false)).join('')
+                : `<div class="text-center py-10 text-xs text-slate-400">No discussions yet. Be the first to post!</div>`
+              }
+            ` : ''}
+
+            ${state.communitySubTab === 'members' ? `
+              <!-- Distance & City Filter Controls -->
+              <div class="space-y-2.5">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5"></i>
+                  <input type="text" value="${state.memberSearchQuery}" oninput="updateMemberSearch(this.value)"
+                    placeholder="Search city (e.g. Berlin, Toronto) or name..."
+                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-indigo-950" />
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setMemberFilter('all')"
+                    class="flex-1 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${state.memberFilter === 'all' ? 'bg-indigo-950 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+                    All Members
+                  </button>
+                  <button onclick="setMemberFilter('near')"
+                    class="flex-1 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${state.memberFilter === 'near' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+                    📍 Near Me
+                  </button>
+                  <button onclick="setMemberFilter('far')"
+                    class="flex-1 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${state.memberFilter === 'far' ? 'bg-rose-500 text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+                    ✈️ Far Away
+                  </button>
+                </div>
+              </div>
+
+              <!-- Member Directory Cards -->
+              <div class="space-y-3 pt-1">
+                ${commMembers.length > 0 ? commMembers.map(m => `
+                  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-full ${m.avatarBg} text-white font-bold text-xs flex items-center justify-center shrink-0">
+                          ${m.initials}
+                        </div>
+                        <div>
+                          <div class="text-xs font-extrabold text-slate-900">${m.name}</div>
+                          <div class="text-[11px] font-semibold text-indigo-900 flex items-center gap-1 mt-0.5">
+                            <i data-lucide="map-pin" class="w-3 h-3 text-rose-500"></i>
+                            ${m.currentCity}
+                          </div>
+                          <div class="text-[10px] text-slate-400">Roots: ${m.originCity}</div>
+                        </div>
+                      </div>
+
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.distanceType === 'near' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">
+                        ${state.currentUser.hideExactDistance && m.distanceType === 'far' ? 'Worldwide' : m.distanceLabel}
+                      </span>
+                    </div>
+
+                    <p class="text-[11px] text-slate-600 leading-relaxed">${m.bio}</p>
+
+                    <div class="flex flex-wrap gap-1">
+                      ${m.interests.map(tag => `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">${tag}</span>`).join('')}
+                    </div>
+
+                    <div class="pt-1">
+                      ${m.connectionStatus === 'none' ? `
+                        <button onclick="openConnectModal('${m.id}')" class="w-full py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                          <i data-lucide="user-plus" class="w-3.5 h-3.5 text-amber-400"></i>
+                          <span>Connect & Say Hi</span>
+                        </button>
+                      ` : `
+                        <button disabled class="w-full py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5">
+                          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                          <span>Connection Request Pending</span>
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                `).join('') : `
+                  <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80">
+                    <p class="text-xs font-semibold text-slate-600">No members match that filter right now.</p>
+                    <button onclick="setMemberFilter('all')" class="mt-2 text-xs font-bold text-indigo-950 underline cursor-pointer">Show all members</button>
+                  </div>
+                `}
+              </div>
+            ` : ''}
+
+            ${state.communitySubTab === 'meetups' ? `
+              <div class="space-y-3">
+                ${commMeetups.length > 0 ? commMeetups.map(mt => `
+                  <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${mt.type.includes('Virtual') ? 'bg-indigo-50 text-indigo-800' : 'bg-rose-50 text-rose-600'}">
+                        ${mt.type.includes('Virtual') ? '💻 ' : '📍 '}${mt.type}
+                      </span>
+                      <span class="text-[11px] font-semibold text-slate-500">${mt.attendees} going</span>
+                    </div>
+
+                    <h4 class="text-sm font-extrabold text-slate-900">${mt.title}</h4>
+                    <div class="text-[11px] text-slate-500 space-y-0.5">
+                      <div>🗓️ ${mt.date}</div>
+                      <div>📌 ${mt.location}</div>
+                    </div>
+
+                    <button onclick="toggleMeetupRsvp('${mt.id}')"
+                      class="w-full py-2 rounded-xl text-xs font-bold transition cursor-pointer ${mt.rsvped ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-950 text-white hover:bg-indigo-900'}">
+                      ${mt.rsvped ? '✓ Going (Tap to Cancel)' : 'RSVP to Join'}
+                    </button>
+                  </div>
+                `).join('') : `
+                  <div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/80">
+                    No scheduled meetups yet in this community.
+                  </div>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: EXPLORE COMMUNITIES
+    // =========================================================================
+    function setExploreCategory(cat) {
+      state.exploreCategory = cat;
+      render();
+    }
+
+    function updateExploreSearch(val) {
+      state.exploreSearchQuery = val;
+      render();
+    }
+
+    function toggleJoinCommunity(commId) {
+      const comm = getCommunity(commId);
+      if (!comm) return;
+
+      const idx = state.currentUser.joinedCommunityIds.indexOf(commId);
+      if (idx > -1) {
+        if (state.currentUser.joinedCommunityIds.length <= 1) {
+          showToast('You must belong to at least 1 community', 'info');
+          return;
+        }
+        state.currentUser.joinedCommunityIds.splice(idx, 1);
+        comm.membersCount -= 1;
+        showToast(`Left ${comm.shortName}`, 'info');
+      } else {
+        state.currentUser.joinedCommunityIds.push(commId);
+        comm.membersCount += 1;
+        showToast(`Joined ${comm.name}! Added to Home.`);
+      }
+      render();
+    }
+
+    function renderExploreScreen() {
+      const categories = ['All', 'Diaspora & Roots', 'Tech & Careers', 'Hobbies', 'Alumni'];
+      let filtered = state.communities;
+
+      if (state.exploreCategory !== 'All') {
+        filtered = filtered.filter(c => c.category === state.exploreCategory);
+      }
+      if (state.exploreSearchQuery.trim()) {
+        const q = state.exploreSearchQuery.toLowerCase();
+        filtered = filtered.filter(c =>
+          c.name.toLowerCase().includes(q) ||
+          c.description.toLowerCase().includes(q) ||
+          c.activeCities.some(city => city.toLowerCase().includes(q))
+        );
+      }
+
+      return `
+        <div class="flex-1 flex flex-col animate-view">
+          <div class="bg-white px-5 pt-3 pb-3 border-b border-slate-100 sticky top-0 z-20">
+            <h2 class="text-lg font-extrabold text-slate-900">Explore Communities</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Find your people—by hometown roots, career, or passion.</p>
+
+            <!-- Search Input -->
+            <div class="relative mt-3">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+              <input type="text" value="${state.exploreSearchQuery}" oninput="updateExploreSearch(this.value)"
+                placeholder="Search communities or cities..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-100 text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-950/15" />
+            </div>
+
+            <!-- Category Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-0.5">
+              ${categories.map(cat => `
+                <button onclick="setExploreCategory('${cat}')"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition cursor-pointer ${state.exploreCategory === cat ? 'bg-indigo-950 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Community Cards -->
+          <div class="p-4 space-y-3.5">
+            ${filtered.map(c => {
+              const isJoined = state.currentUser.joinedCommunityIds.includes(c.id);
+              return `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${c.accent} text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+                        ${c.emoji}
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <h3 class="text-sm font-extrabold text-slate-900">${c.name}</h3>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${c.badgeBg}">${c.category}</span>
+                          <span class="text-[10px] font-semibold text-slate-400">${c.privacy === 'Private' ? '🔒 Private' : '🌐 Public'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-slate-600 leading-relaxed">${c.description}</p>
+
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <div>
+                      <div class="text-[11px] font-bold text-slate-800">${c.membersCount.toLocaleString()} members</div>
+                      <div class="text-[10px] text-slate-400">Hubs: ${c.activeCities.slice(0, 3).join(', ')}</div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      ${isJoined ? `
+                        <button onclick="selectHomeCommunity('${c.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+                          Open
+                        </button>
+                      ` : ''}
+                      <button onclick="toggleJoinCommunity('${c.id}')"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${isJoined ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-950 hover:bg-indigo-900 text-white shadow-xs'}">
+                        ${isJoined ? '✓ Joined' : '+ Join'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: MESSAGES & CONNECTION REQUESTS (Anti-Spam Gatekeeper + Live Chat)
+    // =========================================================================
+    function acceptConnection(connId) {
+      const conn = state.connections.find(c => c.id === connId);
+      if (!conn) return;
+      conn.status = 'accepted';
+      updateMessageBadge();
+      render();
+      showToast(`Connected with ${conn.name.split(' ')[0]}! Chat unlocked.`);
+    }
+
+    function declineConnection(connId) {
+      state.connections = state.connections.filter(c => c.id !== connId);
+      updateMessageBadge();
+      render();
+      showToast('Connection request declined', 'info');
+    }
+
+    function openChatThread(connId) {
+      state.activeChatConnectionId = connId;
+      render();
+    }
+
+    function closeChatThread() {
+      state.activeChatConnectionId = null;
+      render();
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-message-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const conn = state.connections.find(c => c.id === state.activeChatConnectionId);
+      if (!conn) return;
+
+      conn.messages.push({
+        sender: 'me',
+        text,
+        time: 'Now'
+      });
+      input.value = '';
+      render();
+
+      // Simulate realistic distant-member reply after 1.1 seconds
+      const targetId = conn.id;
+      setTimeout(() => {
+        const activeConn = state.connections.find(c => c.id === targetId);
+        if (!activeConn) return;
+
+        const replies = [
+          `That sounds awesome! It's so cool meeting people from ${activeConn.sharedCommunity} across timezones.`,
+          `For sure! Let's plan a quick virtual coffee or catch up next time I visit ${state.currentUser.currentCity.split(',')[0]}.`,
+          `Haha completely agree! Glad we connected on RootLink 🙌`
+        ];
+        const randomReply = replies[activeConn.messages.length % replies.length];
+
+        activeConn.messages.push({
+          sender: 'them',
+          text: randomReply,
+          time: 'Just now'
+        });
+
+        if (state.activeChatConnectionId === targetId) {
+          render();
+        } else {
+          showToast(`New message from ${activeConn.name.split(' ')[0]}`, 'info');
+        }
+      }, 1100);
+    }
+
+    function renderMessagesScreen() {
+      // If inside an active 1-on-1 chat thread
+      if (state.activeChatConnectionId) {
+        const conn = state.connections.find(c => c.id === state.activeChatConnectionId);
+        if (conn) {
+          return `
+            <div class="flex-1 flex flex-col bg-[#F8FAFC] animate-view h-full">
+              <!-- Chat Header -->
+              <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center gap-3 shrink-0">
+                <button onclick="closeChatThread()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center cursor-pointer">
+                  <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                </button>
+                <div class="w-9 h-9 rounded-full ${conn.avatarBg} text-white font-bold text-xs flex items-center justify-center shrink-0">
+                  ${conn.initials}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-extrabold text-slate-900 truncate">${conn.name}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${conn.currentCity} • via ${conn.sharedCommunity}</div>
+                </div>
+              </div>
+
+              <!-- Shared Community Context Pill -->
+              <div class="px-4 pt-3 pb-1 text-center">
+                <span class="inline-block text-[10px] font-semibold bg-indigo-50 text-indigo-900 px-3 py-1 rounded-full border border-indigo-100">
+                  Connected through <b>${conn.sharedCommunity}</b>
+                </span>
+              </div>
+
+              <!-- Messages Scroll Area -->
+              <div id="chat-scroll-area" class="flex-1 p-4 space-y-3 overflow-y-auto no-scrollbar">
+                ${conn.messages.map(msg => `
+                  <div class="flex flex-col ${msg.sender === 'me' ? 'items-end' : 'items-start'}">
+                    <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                      msg.sender === 'me'
+                        ? 'bg-indigo-950 text-white rounded-br-sm'
+                        : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-2xs'
+                    }">
+                      ${msg.text}
+                    </div>
+                    <span class="text-[9px] text-slate-400 mt-1 px-1">${msg.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Message Composer -->
+              <div class="bg-white p-3 border-t border-slate-200 flex items-center gap-2 shrink-0">
+                <input id="chat-message-input" type="text" placeholder="Message ${conn.name.split(' ')[0]}..."
+                  onkeydown="if(event.key==='Enter') sendChatMessage()"
+                  class="flex-1 bg-slate-100 rounded-2xl px-4 py-2.5 text-xs focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-950/15" />
+                <button onclick="sendChatMessage()" class="w-10 h-10 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-sm cursor-pointer shrink-0">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const incomingRequests = state.connections.filter(c => c.status === 'pending');
+      const activeChats = state.connections.filter(c => c.status === 'accepted');
+      const outgoingRequests = state.connections.filter(c => c.status === 'outgoing_pending');
+
+      return `
+        <div class="flex-1 flex flex-col animate-view">
+          <div class="bg-white px-5 pt-3 pb-3 border-b border-slate-100 sticky top-0 z-20">
+            <h2 class="text-lg font-extrabold text-slate-900">Connections & Chats</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Approve connection requests before starting 1-on-1 chats.</p>
+          </div>
+
+          <div class="p-4 space-y-5">
+            <!-- Incoming Requests Section -->
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Incoming Requests</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600">${incomingRequests.length}</span>
+              </div>
+
+              ${incomingRequests.length > 0 ? `
+                <div class="space-y-3">
+                  ${incomingRequests.map(req => `
+                    <div class="bg-white rounded-2xl p-3.5 border border-rose-200/80 shadow-2xs space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-10 h-10 rounded-full ${req.avatarBg} text-white font-bold text-xs flex items-center justify-center">
+                            ${req.initials}
+                          </div>
+                          <div>
+                            <div class="text-xs font-extrabold text-slate-900">${req.name}</div>
+                            <div class="text-[11px] text-slate-500">${req.currentCity} • ${req.distanceLabel}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="inline-block text-[10px] font-bold bg-indigo-50 text-indigo-900 px-2.5 py-0.5 rounded-md">
+                        Shared: ${req.sharedCommunity}
+                      </div>
+
+                      <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl italic">
+                        "${req.introMessage}"
+                      </p>
+
+                      <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="declineConnection('${req.id}')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer">
+                          Decline
+                        </button>
+                        <button onclick="acceptConnection('${req.id}')" class="py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white text-xs font-bold shadow-xs cursor-pointer">
+                          Accept & Chat
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/70">
+                  No pending incoming requests right now.
+                </div>
+              `}
+            </div>
+
+            <!-- Active 1-on-1 Chats -->
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Active Chats (${activeChats.length})</div>
+              <div class="space-y-2">
+                ${activeChats.map(chat => {
+                  const lastMsg = chat.messages[chat.messages.length - 1];
+                  return `
+                    <button onclick="openChatThread('${chat.id}')" class="w-full text-left bg-white hover:bg-indigo-50/40 rounded-2xl p-3.5 border border-slate-200/80 transition flex items-center gap-3 cursor-pointer">
+                      <div class="w-11 h-11 rounded-full ${chat.avatarBg} text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        ${chat.initials}
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-slate-900 truncate">${chat.name}</span>
+                          <span class="text-[10px] text-slate-400">${lastMsg ? lastMsg.time : ''}</span>
+                        </div>
+                        <div class="text-[10px] font-semibold text-rose-500">${chat.currentCity}</div>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5">${lastMsg ? lastMsg.text : 'Tap to start chatting'}</p>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${outgoingRequests.length > 0 ? `
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Sent Requests (${outgoingRequests.length})</div>
+                <div class="space-y-2">
+                  ${outgoingRequests.map(out => `
+                    <div class="bg-white/70 rounded-2xl p-3 border border-slate-200/70 flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full ${out.avatarBg} text-white font-bold text-[11px] flex items-center justify-center">${out.initials}</div>
+                        <div>
+                          <div class="text-xs font-bold text-slate-800">${out.name}</div>
+                          <div class="text-[10px] text-slate-400">${out.currentCity}</div>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">Pending</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: PROFILE & PRIVACY CONTROLS
+    // =========================================================================
+    function togglePrivacySetting() {
+      state.currentUser.hideExactDistance = !state.currentUser.hideExactDistance;
+      render();
+      showToast(state.currentUser.hideExactDistance ? 'Exact distance hidden (City-only mode)' : 'Approximate distance enabled');
+    }
+
+    function renderProfileScreen() {
+      const u = state.currentUser;
+      const joinedComms = state.communities.filter(c => u.joinedCommunityIds.includes(c.id));
+
+      return `
+        <div class="flex-1 flex flex-col animate-view">
+          <!-- Profile Header Card -->
+          <div class="bg-indigo-950 text-white px-5 pt-4 pb-6 rounded-b-3xl shadow-md">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Member Passport</span>
+              <button onclick="openOnboarding()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                <i data-lucide="edit-3" class="w-3 h-3"></i> Edit / Onboarding
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <div class="w-16 h-16 rounded-2xl bg-rose-500 text-white font-extrabold text-xl flex items-center justify-center shadow-lg border-2 border-white/20">
+                ${u.initials}
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold leading-tight">${u.fullName}</h2>
+                <div class="text-xs text-indigo-200">${u.username}</div>
+                <div class="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                  <span class="px-2 py-0.5 rounded-md bg-white/15">📍 ${u.currentCity}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200">🌱 ${u.originCity}</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-indigo-100/90 mt-3.5 leading-relaxed">${u.bio}</p>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <!-- Privacy & Safety Toggle -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="shield" class="w-4 h-4 text-emerald-600"></i>
+                  <span>City-Only Location Privacy</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Show your city name but hide exact km distance from global members.</p>
+              </div>
+              <button onclick="togglePrivacySetting()"
+                class="w-12 h-7 rounded-full transition p-1 cursor-pointer shrink-0 ${u.hideExactDistance ? 'bg-emerald-500' : 'bg-slate-300'}">
+                <div class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${u.hideExactDistance ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            <!-- Joined Communities List -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">My Communities (${joinedComms.length})</h3>
+                <button onclick="switchTab('explore')" class="text-[11px] font-bold text-rose-500 cursor-pointer">+ Add More</button>
+              </div>
+
+              <div class="space-y-2">
+                ${joinedComms.map(c => `
+                  <div onclick="selectHomeCommunity('${c.id}')" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/60 flex items-center justify-between cursor-pointer transition">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-base">${c.emoji}</span>
+                      <div>
+                        <div class="text-xs font-bold text-slate-900">${c.name}</div>
+                        <div class="text-[10px] text-slate-400">${c.category}</div>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Retest Onboarding CTA -->
+            <button onclick="openOnboarding()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+              <span>Replay New User Onboarding Flow</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODAL HELPERS
+    // =========================================================================
+    function openModal(html) {
+      const modal = document.getElementById('phone-modal');
+      const content = document.getElementById('phone-modal-content');
+      content.innerHTML = html;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('phone-modal');
+      modal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // MASTER RENDER LOOP
+    // =========================================================================
+    function render() {
+      const screen = document.getElementById('app-screen');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      // Update Bottom Nav active styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = isTarget
+          ? 'nav-btn relative flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-indigo-950 font-bold cursor-pointer'
+          : 'nav-btn relative flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-600 font-semibold cursor-pointer';
+      });
+
+      updateMessageBadge();
+
+      if (state.isOnboardingOpen) {
+        bottomNav.classList.add('hidden');
+        screen.innerHTML = renderOnboardingScreen();
+      } else {
+        bottomNav.classList.remove('hidden');
+
+        if (state.openedCommunityId) {
+          screen.innerHTML = renderCommunityDetailScreen();
+        } else if (state.activeTab === 'home') {
+          screen.innerHTML = renderHomeScreen();
+        } else if (state.activeTab === 'explore') {
+          screen.innerHTML = renderExploreScreen();
+        } else if (state.activeTab === 'messages') {
+          screen.innerHTML = renderMessagesScreen();
+        } else if (state.activeTab === 'profile') {
+          screen.innerHTML = renderProfileScreen();
+        }
+      }
+
+      // Auto-scroll chat to bottom if active
+      const chatScroll = document.getElementById('chat-scroll-area');
+      if (chatScroll) {
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+      }
+
+      lucide.createIcons();
+    }
+
+    // Boot prototype on load
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
